@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>它今天实际上几岁？</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --card: #fffdf8;
+    --brown-dark: #3d2b1a;
+    --brown-mid: #7a5230;
+    --brown-light: #c4956a;
+    --gold: #e8c97a;
+    --gold-light: #f5e4b0;
+    --gold-bg: #fdf6e3;
+    --cream: #faf5ec;
+    --text-main: #3d2b1a;
+    --text-sub: #9a7a5a;
+    --border: #e8dcc8;
+    --active-border: #c4956a;
+    --btn-primary: #3d2b1a;
+    --result-bg: #fdf4e3;
+    --shadow: 0 4px 24px rgba(61,43,26,0.09);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 52px 24px 24px;
+    position: relative;
+  }
+
+  .header-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--brown-dark);
+    letter-spacing: -0.5px;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-top: 6px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  .header-illus {
+    position: absolute;
+    right: 16px;
+    top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .illus-dog, .illus-old {
+    font-size: 44px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+  }
+
+  .illus-arrow {
+    font-size: 18px;
+    color: var(--brown-light);
+    margin: 0 2px;
+  }
+
+  .heart-float {
+    position: absolute;
+    font-size: 14px;
+    opacity: 0.55;
+    animation: floatHeart 3s ease-in-out infinite;
+  }
+  .heart-float:nth-child(1) { top: 8px; right: 4px; animation-delay: 0s; }
+  .heart-float:nth-child(2) { top: 28px; right: -8px; animation-delay: 1s; font-size: 10px; }
+
+  @keyframes floatHeart {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    margin: 0 14px 16px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── Steps ── */
+  .step-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── Pet toggle ── */
+  .pet-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .pet-btn {
+    padding: 13px 0;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .pet-btn.active {
+    background: var(--gold-light);
+    border-color: var(--active-border);
+    color: var(--brown-dark);
+    font-weight: 700;
+  }
+
+  .pet-btn:active { transform: scale(0.97); }
+
+  /* ── Size select (dogs only) ── */
+  .size-section { margin-bottom: 22px; }
+  .size-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .size-btn {
+    padding: 11px 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .size-btn .size-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    display: block;
+  }
+
+  .size-btn .size-hint {
+    font-size: 10px;
+    color: var(--text-sub);
+    display: block;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .size-btn.active {
+    background: var(--gold-light);
+    border-color: var(--active-border);
+  }
+  .size-btn.active .size-name { color: var(--brown-dark); }
+  .size-btn:active { transform: scale(0.97); }
+
+  /* ── Date ── */
+  .date-section { margin-bottom: 22px; }
+
+  .date-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+  }
+
+  .date-icon { font-size: 16px; flex-shrink: 0; }
+
+  .date-selects {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .date-selects select {
+    border: none;
+    background: transparent;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    color: var(--brown-dark);
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .date-sep {
+    color: var(--text-sub);
+    font-size: 14px;
+  }
+
+  /* ── CTA Button ── */
+  .cta-btn {
+    width: 100%;
+    padding: 17px 0;
+    background: var(--btn-primary);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+  }
+
+  .cta-btn:active::after { background: rgba(255,255,255,0.08); }
+  .cta-btn:active { transform: scale(0.985); }
+
+  .cta-heart { font-size: 18px; }
+
+  /* ── Result Card ── */
+  .result-card {
+    background: var(--result-bg);
+    border-radius: 20px;
+    margin: 0 14px 16px;
+    padding: 24px 22px 20px;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.4s cubic-bezier(.22,.68,0,1.2) both;
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .result-header {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .result-age-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .result-age {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 78px;
+    font-weight: 900;
+    color: var(--brown-mid);
+    line-height: 1;
+    letter-spacing: -3px;
+  }
+
+  .result-unit {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--brown-mid);
+    margin-bottom: 10px;
+  }
+
+  .result-label {
+    font-size: 16px;
+    color: var(--text-sub);
+    margin-bottom: 18px;
+  }
+
+  .result-illus {
+    position: absolute;
+    right: 12px;
+    top: 16px;
+    font-size: 80px;
+    opacity: 0.18;
+    line-height: 1;
+  }
+
+  .result-illus-main {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    font-size: 60px;
+    line-height: 1;
+  }
+
+  /* ── Emotional copy ── */
+  .emotion-box {
+    background: rgba(255,255,255,0.6);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .emotion-heart {
+    font-size: 16px;
+    margin-right: 6px;
+    vertical-align: middle;
+    color: var(--brown-light);
+  }
+
+  .emotion-text {
+    font-size: 14px;
+    color: var(--brown-dark);
+    line-height: 1.75;
+    font-weight: 400;
+  }
+
+  /* ── Days row ── */
+  .days-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .days-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .days-num {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brown-dark);
+  }
+
+  .days-link {
+    font-size: 12px;
+    color: var(--brown-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 500;
+  }
+
+  /* ── Viral sentence ── */
+  .viral-box {
+    background: var(--card);
+    border-radius: 20px;
+    margin: 0 14px 16px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: slideUp 0.4s 0.1s cubic-bezier(.22,.68,0,1.2) both;
+  }
+
+  .viral-box.show { display: block; }
+
+  .viral-text {
+    font-size: 15px;
+    color: var(--brown-dark);
+    line-height: 1.7;
+    font-style: italic;
+    text-align: center;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 400;
+  }
+
+  /* ── Action buttons ── */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 14px 16px;
+    display: none;
+  }
+
+  .action-row.show { display: grid; }
+
+  .action-btn {
+    padding: 15px 0;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brown-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 2px 10px rgba(61,43,26,0.06);
+    transition: all 0.18s;
+  }
+
+  .action-btn.share {
+    background: var(--gold-light);
+    border-color: var(--active-border);
+    color: var(--brown-dark);
+  }
+
+  .action-btn:active { transform: scale(0.96); }
+
+  /* ── Footer tagline ── */
+  .tagline {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-sub);
+    padding: 0 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    opacity: 0.75;
+  }
+
+  /* ── Decorative hearts ── */
+  .deco-hearts {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* ── Share overlay ── */
+  .share-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(61,43,26,0.45);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .share-overlay.show { display: flex; }
+
+  .share-sheet {
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 28px 24px 48px;
+    width: 100%;
+    max-width: 430px;
+    animation: sheetUp 0.28s cubic-bezier(.22,.68,0,1.15);
+  }
+
+  @keyframes sheetUp {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+
+  .share-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--brown-dark);
+    margin-bottom: 6px;
+  }
+
+  .share-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 22px;
+  }
+
+  .share-copy-box {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--brown-dark);
+    margin-bottom: 16px;
+    font-style: italic;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  .share-copy-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--btn-primary);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .share-cancel {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: var(--text-sub);
+    border: none;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* Copied toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(61,43,26,0.88);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app content">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">它今天<br>实际上几岁？</div>
+    <div class="header-sub">算完你会突然想去抱它</div>
+    <div class="header-illus">
+      <span class="heart-float">🤎</span>
+      <span class="heart-float">♡</span>
+      <span class="illus-dog">🐶</span>
+      <span class="illus-arrow">→</span>
+      <span class="illus-old">👴</span>
+    </div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <!-- Step 1 -->
+    <div class="step-label">1. 选择宠物</div>
+    <div class="pet-toggle">
+      <button class="pet-btn active" id="btn-dog" onclick="selectPet('dog')">🐾 小狗</button>
+      <button class="pet-btn" id="btn-cat" onclick="selectPet('cat')">🐱 小猫</button>
+    </div>
+
+    <!-- Step 2 - Dog size -->
+    <div class="size-section" id="size-section">
+      <div class="step-label">2. 选择体型</div>
+      <div class="size-toggle">
+        <button class="size-btn active" id="size-small" onclick="selectSize('small')">
+          <span class="size-name">小型犬</span>
+          <span class="size-hint">吉娃娃 / 博美等</span>
+        </button>
+        <button class="size-btn" id="size-medium" onclick="selectSize('medium')">
+          <span class="size-name">中型犬</span>
+          <span class="size-hint">柴犬 / 柯基等</span>
+        </button>
+        <button class="size-btn" id="size-large" onclick="selectSize('large')">
+          <span class="size-name">大型犬</span>
+          <span class="size-hint">金毛 / 拉布拉多等</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="date-section">
+      <div class="step-label" id="step-date-label">3. 出生日期</div>
+      <div class="date-input-row">
+        <span class="date-icon">📅</span>
+        <div class="date-selects">
+          <select id="sel-year"></select>
+          <span class="date-sep">/</span>
+          <select id="sel-month"></select>
+          <span class="date-sep">/</span>
+          <select id="sel-day"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <button class="cta-btn" onclick="calculate()">
+      查看它的人类年龄
+      <span class="cta-heart">🤍</span>
+    </button>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="result-card">
+    <div class="result-illus" id="result-illus-bg">🐾</div>
+    <div class="result-header">它现在相当于</div>
+    <div class="result-age-row">
+      <div style="display:flex;align-items:flex-end;gap:4px;">
+        <div class="result-age" id="result-age-num">—</div>
+        <div class="result-unit">岁</div>
+      </div>
+      <div class="result-illus-main" id="result-illus-main">👴🐶</div>
+    </div>
+    <div class="result-label">的人类</div>
+
+    <div class="emotion-box">
+      <span class="emotion-heart">🤍</span>
+      <span class="emotion-text" id="emotion-text">正在计算…</span>
+    </div>
+
+    <div class="days-row">
+      <div class="days-left">
+        <span>⏳ 它已经陪伴你</span>
+        <span class="days-num" id="days-num">0</span>
+        <span>天了</span>
+      </div>
+      <div class="days-link">→ 查看时间轴</div>
+    </div>
+  </div>
+
+  <!-- Viral sentence -->
+  <div class="viral-box" id="viral-box">
+    <div class="viral-text" id="viral-text">"它已经49岁了，但还是觉得自己是你的小朋友。"</div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-row" id="action-row">
+    <button class="action-btn" onclick="saveImage()">📥 保存图片</button>
+    <button class="action-btn share" onclick="openShare()">↗ 分享给朋友</button>
+  </div>
+
+  <!-- Footer -->
+  <div class="tagline">🤎 愿它陪你久一点，再久一点。</div>
+</div>
+
+<!-- Share Sheet -->
+<div class="share-overlay" id="share-overlay" onclick="closeShare(event)">
+  <div class="share-sheet">
+    <div class="share-title">发给爱它的人 🤎</div>
+    <div class="share-sub">复制下方文字，发给朋友、发到朋友圈</div>
+    <div class="share-copy-box" id="share-copy-text"></div>
+    <button class="share-copy-btn" onclick="copyText()">复制文字</button>
+    <button class="share-cancel" onclick="closeShareBtn()">暂时不了</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ 已复制，快去分享吧</div>
+
+<script>
+  // ── State ──
+  let petType = 'dog';
+  let dogSize = 'small';
+
+  // ── Build date selects ──
+  const now = new Date();
+  const yearSel = document.getElementById('sel-year');
+  const monthSel = document.getElementById('sel-month');
+  const daySel = document.getElementById('sel-day');
+
+  for (let y = now.getFullYear(); y >= 2000; y--) {
+    yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+  for (let m = 1; m <= 12; m++) {
+    monthSel.innerHTML += `<option value="${m}" ${m===5?'selected':''}>${String(m).padStart(2,'0')}</option>`;
+  }
+  // Default year to 2020
+  yearSel.value = 2020;
+  updateDays();
+
+  yearSel.addEventListener('change', updateDays);
+  monthSel.addEventListener('change', updateDays);
+
+  function updateDays() {
+    const y = +yearSel.value, m = +monthSel.value;
+    const max = new Date(y, m, 0).getDate();
+    const cur = +daySel.value || 20;
+    daySel.innerHTML = '';
+    for (let d = 1; d <= max; d++) {
+      daySel.innerHTML += `<option value="${d}" ${d===Math.min(cur,max)?'selected':''}>${String(d).padStart(2,'0')}</option>`;
+    }
+  }
+
+  // ── Pet select ──
+  function selectPet(type) {
+    petType = type;
+    document.getElementById('btn-dog').classList.toggle('active', type==='dog');
+    document.getElementById('btn-cat').classList.toggle('active', type==='cat');
+    document.getElementById('size-section').style.display = type==='dog' ? '' : 'none';
+    document.getElementById('step-date-label').textContent = type==='dog' ? '3. 出生日期' : '2. 出生日期';
+    hideResult();
+  }
+
+  // ── Size select ──
+  function selectSize(size) {
+    dogSize = size;
+    ['small','medium','large'].forEach(s => {
+      document.getElementById('size-'+s).classList.toggle('active', s===size);
+    });
+    hideResult();
+  }
+
+  function hideResult() {
+    document.getElementById('result-card').classList.remove('show');
+    document.getElementById('viral-box').classList.remove('show');
+    document.getElementById('action-row').classList.remove('show');
+  }
+
+  // ── Dog age table ──
+  // Returns human age given dog age (float) and size
+  function dogHumanAge(realAge, size) {
+    // Interpolation table: [dogAge, small, medium, large]
+    const table = [
+      [0, 0, 0, 0],
+      [1, 15, 15, 15],
+      [2, 24, 24, 24],
+      [3, 28, 29, 31],
+      [4, 32, 34, 38],
+      [5, 36, 39, 45],
+      [6, 40, 44, 52],
+      [7, 44, 49, 59],
+      [8, 48, 54, 66],
+      [9, 52, 59, 73],
+      [10, 56, 64, 80],
+    ];
+    const col = size==='small' ? 1 : size==='medium' ? 2 : 3;
+
+    if (realAge <= 0) return 0;
+    if (realAge >= 10) {
+      const perYear = table[10][col] / 10;
+      return Math.round(table[10][col] + (realAge - 10) * perYear);
+    }
+
+    let lower = table[0], upper = table[table.length-1];
+    for (let i = 0; i < table.length - 1; i++) {
+      if (realAge >= table[i][0] && realAge <= table[i+1][0]) {
+        lower = table[i]; upper = table[i+1]; break;
+      }
+    }
+    const t = (realAge - lower[0]) / (upper[0] - lower[0]);
+    return Math.round(lower[col] + t * (upper[col] - lower[col]));
+  }
+
+  // Cat age table
+  function catHumanAge(realAge) {
+    const table = [
+      [0, 0],
+      [1/12, 1],
+      [6/12, 10],
+      [1, 15],
+      [2, 24],
+      [3, 28],
+      [5, 36],
+      [7, 44],
+      [10, 56],
+      [15, 76],
+    ];
+    if (realAge <= 0) return 0;
+    if (realAge >= 15) return Math.round(76 + (realAge - 15) * 4);
+
+    let lower = table[0], upper = table[table.length-1];
+    for (let i = 0; i < table.length - 1; i++) {
+      if (realAge >= table[i][0] && realAge <= table[i+1][0]) {
+        lower = table[i]; upper = table[i+1]; break;
+      }
+    }
+    const t = (realAge - lower[0]) / (upper[0] - lower[0]);
+    return Math.round(lower[1] + t * (upper[1] - lower[1]));
+  }
+
+  // ── Emotion copy ──
+  function getEmotion(humanAge, petType) {
+    const isdog = petType === 'dog';
+    const pet = isdog ? '它' : '它';
+    if (humanAge < 18) return `${pet}还是个小朋友，\n每天都觉得你会陪它玩一辈子。`;
+    if (humanAge < 30) return `${pet}现在正是最有活力的时候，\n你回家时，它真的会开心到发疯。`;
+    if (humanAge < 50) return `${pet}已经开始慢慢变老了，\n只是它不会告诉你。`;
+    if (humanAge < 70) return `${pet}陪你的时间，\n可能比你以为的更珍贵。`;
+    return `对它来说，\n你已经是它的大半辈子了。`;
+  }
+
+  function getViralSentence(humanAge, petType, petName) {
+    const n = humanAge;
+    if (humanAge < 18) return `"它才${n}岁，正是整个世界对它都是新鲜的年纪。"`;
+    if (humanAge < 30) return `"它${n}岁了，但还是会因为你推开门，跑过来迎接你。"`;
+    if (humanAge < 50) return `"它已经${n}岁了，但还是觉得自己是你的小朋友。"`;
+    if (humanAge < 70) return `"它${n}岁了——换算成人类，它已经是中老年了。\n但它不知道。它只知道你回来了。"`;
+    return `"它${n}岁了。对它来说，你已经是它的整个世界，整整一辈子。"`;
+  }
+
+  // ── Calculate ──
+  function calculate() {
+    const y = +yearSel.value, m = +monthSel.value, d = +daySel.value;
+    const birth = new Date(y, m-1, d);
+    const today = new Date();
+
+    if (birth > today) {
+      alert('出生日期不能是未来哦 🐾');
+      return;
+    }
+
+    // Real age in years (float)
+    const msPerYear = 365.25 * 24 * 3600 * 1000;
+    const realAge = (today - birth) / msPerYear;
+
+    // Days together
+    const days = Math.floor((today - birth) / (24 * 3600 * 1000));
+
+    // Human age
+    let humanAge;
+    if (petType === 'dog') {
+      humanAge = dogHumanAge(realAge, dogSize);
+    } else {
+      humanAge = catHumanAge(realAge);
+    }
+
+    // Update UI
+    document.getElementById('result-age-num').textContent = humanAge;
+    document.getElementById('days-num').textContent = days.toLocaleString();
+
+    const emotion = getEmotion(humanAge, petType);
+    document.getElementById('emotion-text').textContent = emotion.replace(/\n/g, '\n');
+
+    const viral = getViralSentence(humanAge, petType);
+    document.getElementById('viral-text').textContent = viral;
+
+    // Illus
+    const icon = petType === 'dog' ? '🐕' : '🐈';
+    const oldIcon = humanAge >= 60 ? '👴' : humanAge >= 40 ? '🧓' : '👨';
+    document.getElementById('result-illus-main').textContent = oldIcon + icon;
+    document.getElementById('result-illus-bg').textContent = petType === 'dog' ? '🐾' : '🐾';
+
+    // Share text
+    document.getElementById('share-copy-text').textContent =
+      `我刚算了一下，我的${petType==='dog'?'狗狗':'猫咪'}今年相当于人类 ${humanAge} 岁了。\n\n${emotion}\n\n${viral}\n\n快去算算你的宠物吧。`;
+
+    // Show
+    document.getElementById('result-card').classList.add('show');
+    document.getElementById('viral-box').classList.add('show');
+    document.getElementById('action-row').classList.add('show');
+
+    // Scroll
+    setTimeout(() => {
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
+  }
+
+  // ── Share ──
+  function openShare() {
+    document.getElementById('share-overlay').classList.add('show');
+  }
+
+  function closeShare(e) {
+    if (e.target === document.getElementById('share-overlay')) closeShareBtn();
+  }
+
+  function closeShareBtn() {
+    document.getElementById('share-overlay').classList.remove('show');
+  }
+
+  function copyText() {
+    const text = document.getElementById('share-copy-text').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(showToast);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    }
+    closeShareBtn();
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function saveImage() {
+    showToast();
+    const t = document.getElementById('toast');
+    t.textContent = '📸 长按页面截图保存哦';
+    setTimeout(() => { t.textContent = '✓ 已复制，快去分享吧'; }, 2200);
+  }
+</script>
+</body>
+</html>
